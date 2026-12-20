@@ -63,7 +63,7 @@ public static class GreyboxCityBuilder
         AssetDatabase.SaveAssets();
     }
 
-    static void BuildFareSystem()
+    internal static void BuildFareSystem()
     {
         var existing = GameObject.Find("FareSystem");
         if (existing != null)
@@ -189,7 +189,7 @@ public static class GreyboxCityBuilder
         Box("Wall", parent, new Vector3(0f, 2f, -extent), new Vector3(length, 4f, 2f), wall, true);
     }
 
-    static Transform BuildTaxi()
+    internal static Transform BuildTaxi()
     {
         var root = new GameObject("Taxi");
         root.transform.position = new Vector3(0f, 0.05f, 0f);

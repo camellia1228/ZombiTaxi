@@ -8,6 +8,8 @@ public class ZombieSpawner : MonoBehaviour
 {
     public ZombieController zombiePrefab;
     public Transform taxi;
+    [Tooltip("When set, zombies spawn on the open world's roads instead of the old test grid.")]
+    public OpenWorld world;
     public int count = 70;
 
     [Header("Ring Around The Taxi")]
@@ -77,9 +79,18 @@ public class ZombieSpawner : MonoBehaviour
     {
         for (int attempt = 0; attempt < 12; attempt++)
         {
-            Vector3 point = RoadPointNear(taxi.position, minDistance);
-            if (!InsideMap(point) || FlatDistance(point, taxi.position) < minDistance)
-                continue;
+            Vector3 point;
+            if (world != null)
+            {
+                if (!world.RandomRoadPoint(taxi.position, minDistance, maxSpawnDistance, out point))
+                    continue;
+            }
+            else
+            {
+                point = RoadPointNear(taxi.position, minDistance);
+                if (!InsideMap(point) || FlatDistance(point, taxi.position) < minDistance)
+                    continue;
+            }
             if (!allowVisible && IsVisible(point))
                 continue;
 

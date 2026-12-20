@@ -20,6 +20,10 @@ public class FareManager : MonoBehaviour
     public float minTripDistance = 120f;
 
     [Header("Map")]
+    [Tooltip("When set, stops are picked on the open world's roads instead of the old test grid.")]
+    public OpenWorld world;
+    public float maxPickupDistance = 450f;
+    public float maxTripDistance = 1500f;
     public float streetPitch = 54f;
     public float curbOffset = 4f;
     public float passengerOffset = 8f;
@@ -54,7 +58,7 @@ public class FareManager : MonoBehaviour
     void StartPickup()
     {
         stage = Stage.Pickup;
-        PlaceMarker(pickupMarker, taxi.transform.position, minPickupDistance, out Vector3 curb);
+        PlaceMarker(pickupMarker, taxi.transform.position, minPickupDistance, maxPickupDistance, out Vector3 curb);
         passenger.position = pickupMarker.position + curb * (passengerOffset - curbOffset);
         passenger.rotation = Quaternion.LookRotation(-curb);
         passenger.gameObject.SetActive(true);
@@ -68,7 +72,7 @@ public class FareManager : MonoBehaviour
         passenger.gameObject.SetActive(false);
         pickupMarker.gameObject.SetActive(false);
 
-        PlaceMarker(dropoffMarker, taxi.transform.position, minTripDistance, out _);
+        PlaceMarker(dropoffMarker, taxi.transform.position, minTripDistance, maxTripDistance, out _);
         dropoffMarker.gameObject.SetActive(true);
 
         float distance = Vector3.Distance(taxi.transform.position, dropoffMarker.position);
@@ -101,8 +105,14 @@ public class FareManager : MonoBehaviour
     }
 
     // Picks a mid-block curb spot, far enough from "from" when the random tries allow it.
-    void PlaceMarker(Transform marker, Vector3 from, float minDistance, out Vector3 curb)
+    void PlaceMarker(Transform marker, Vector3 from, float minDistance, float maxDistance, out Vector3 curb)
     {
+        if (world != null && world.RandomCurbSpot(from, minDistance, maxDistance, out Vector3 worldSpot, out curb))
+        {
+            marker.position = worldSpot;
+            return;
+        }
+
         Vector3 spot = Vector3.zero;
         curb = Vector3.right;
 
